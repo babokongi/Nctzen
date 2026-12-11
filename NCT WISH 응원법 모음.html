@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NCT WISH 응원법 모음</title>
+<meta name="claude:search" content="NCT WISH 곡별 응원법 연습 사이트. 앨범별로 정리된 곡 목록에서 곡을 고르고, 직접 추가한 응원법 사진을 크게 보며 연습하고, 외운 곡을 체크할 수 있습니다. 밝은 민트 톤의 깔끔한 카드형 레이아웃입니다. 팬 응원법 모음, 떼창 연습장.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column; sticky filter bar, release groups of song rows, full-screen photo viewer */
+:root{
+  --bg:#f6f9f9; --surface:#ffffff; --fg:#17262a; --muted:#5f7378; --line:#dde7e8;
+  --accent:#16a394; --accent-soft:#dff4f1; --accent-fg:#ffffff; --done:#e98a3c; --done-soft:#fdeedf;
+  --overlay:rgba(8,16,18,.94);
+  --f-display:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1719; --surface:#172225; --fg:#e6eff0; --muted:#93a8ac; --line:#26363a;
+  --accent:#3cc9b8; --accent-soft:#163a37; --accent-fg:#06201d; --done:#f0a25f; --done-soft:#3a2816; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1719; --surface:#172225; --fg:#e6eff0; --muted:#93a8ac; --line:#26363a;
+  --accent:#3cc9b8; --accent-soft:#163a37; --accent-fg:#06201d; --done:#f0a25f; --done-soft:#3a2816; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.eyebrow{font-family:var(--f-display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-family:var(--f-display);font-size:30px;line-height:1.15;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:0}
+.progress{display:flex;align-items:center;gap:12px;margin-top:10px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--done);border-radius:99px;transition:width .3s}
+.progress span{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);white-space:nowrap}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+.group{margin-top:22px}
+.group h2{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.group h2 b{font-family:var(--f-display);color:var(--fg);font-size:15px}
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--accent-soft)}
+.dot{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:14px;background:var(--accent-soft);color:var(--accent)}
+.row .meta{flex:1;min-width:0}
+.row .name{font-weight:600;font-size:16px;font-family:var(--f-display)}
+.row .info{font-size:12.5px;color:var(--muted)}
+.badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--done-soft);color:var(--done);flex:none}
+.row .chev{color:var(--muted);flex:none}
+
+/* detail view */
+.detail-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;font-size:14px}
+.detail-title{font-family:var(--f-display);font-size:26px;margin:4px 0 2px;line-height:1.2}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.done[aria-pressed="true"]{background:var(--done-soft);border-color:var(--done);color:var(--done)}
+.btn.danger{color:#c4453b}
+.btn.yt{text-decoration:none;color:var(--fg)}
+.lock{margin-top:8px;border:0;background:none;color:var(--muted);font-size:12.5px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.btn.yt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty strong{color:var(--fg);font-size:16px}
+.photos{display:flex;flex-direction:column;gap:14px}
+.photo{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.photo img{display:block;width:100%;height:auto;cursor:zoom-in}
+.photo .del{position:absolute;top:8px;right:8px;background:var(--overlay);color:#fff;border:0;border-radius:8px;padding:5px 10px;font-size:12.5px}
+.confirm{display:flex;gap:6px;position:absolute;top:8px;right:8px}
+.confirm button{border:0;border-radius:8px;padding:5px 10px;font-size:12.5px}
+.confirm .yes{background:#c4453b;color:#fff}
+.confirm .no{background:var(--surface);color:var(--fg)}
+.note{font-size:12.5px;color:var(--muted);margin-top:22px}
+.notice{background:var(--done-soft);color:var(--fg);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+
+/* viewer */
+.viewer{position:fixed;inset:0;background:var(--overlay);z-index:20;display:flex;flex-direction:column}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));color:#fff}
+.vbar .t{font-family:var(--f-display);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar .ctl{display:flex;gap:6px;flex:none}
+.vbar button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;padding:6px 11px;font-size:14px}
+.vscroll{flex:1;overflow:auto;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 24px)}
+.vscroll img{display:block;margin:0 auto;width:var(--zw,100%);max-width:none;height:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+const RELEASES=[
+ {id:"handsup",title:"Hands Up",kind:"NCT NEW TEAM Pre-Debut Single",tag:"jp",songs:["Hands Up","We Go!"]},
+ {id:"wish",title:"WISH",kind:"1st Single",tag:"single",songs:["WISH","Sail Away"]},
+ {id:"songbird",title:"Songbird",kind:"2nd Single",tag:"single",songs:["Songbird"]},
+ {id:"steady",title:"Steady",kind:"1st Mini Album",tag:"mini",songs:["Steady","Dunk Shot"]},
+ {id:"miracle",title:"Miracle",kind:"Special Single",tag:"single",songs:["Miracle"]},
+ {id:"poppop",title:"Poppop",kind:"2nd Mini Album",tag:"mini",songs:["Poppop"]},
+ {id:"color",title:"COLOR",kind:"3rd Mini Album",tag:"mini",songs:["Color","Surf"]},
+ {id:"ode",title:"Ode to Love",kind:"1st Album",tag:"album",songs:["Ode to Love"]},
+ {id:"ispy",title:"I SPY",kind:"4th Mini Album",tag:"mini",songs:["I SPY"]},
+ {id:"jp",title:"Japan",kind:"일본 발매곡",tag:"jp",songs:["Hello Mellow","Boy Meets Girl","YO-I-DON!"]},
+];
+const FILTERS=[["all","전체"],["todo","아직 못 외움"],["done","외움"],["single","싱글"],["mini","미니앨범"],["album","정규"],["jp","일본곡"]];
+const VIDEOS={"WISH":"https://youtu.be/_kDivZ54X-M","Steady":"https://youtu.be/SNur3cit8O0","Color":"https://youtu.be/oe-Jmu4DY-M","I SPY":"https://youtu.be/ltHhVXx0KNQ"};
+const SONGS=[];RELEASES.forEach(r=>r.songs.forEach(n=>SONGS.push({id:n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,""),name:n,rel:r,video:VIDEOS[n]||null})));
+
+/* storage */
+let db=null,storageOk=true;
+const mem={photos:[],done:{}};
+function openDB(){return new Promise(res=>{try{const q=indexedDB.open("wish-cheer",1);
+ q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore("photos",{keyPath:"id"});d.createObjectStore("meta")};
+ q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>{storageOk=false;res()}}catch(e){storageOk=false;res()}})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{try{const t=db.transaction(store,mode);const s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)}catch(e){rej(e)}})}
+async function loadAll(){if(!db)return;try{
+ mem.photos=await tx("photos","readonly",s=>s.getAll())||[];
+ mem.done=await tx("meta","readonly",s=>s.get("done"))||{};
+}catch(e){storageOk=false}}
+async function saveDone(){if(!db)return;try{await tx("meta","readwrite",s=>s.put(mem.done,"done"))}catch(e){}}
+async function setPhoto(songId,f){
+ if(!f||!f.type.startsWith("image/"))return;
+ for(const old of mem.photos.filter(p=>p.song===songId))await delPhoto(old.id);
+ const p={id:Date.now()+"-"+Math.random().toString(36).slice(2,7),song:songId,blob:f,order:1};
+ mem.photos.push(p);if(db){try{await tx("photos","readwrite",s=>s.put(p))}catch(e){storageOk=false}}
+}
+async function delPhoto(id){mem.photos=mem.photos.filter(p=>p.id!==id);if(db){try{await tx("photos","readwrite",s=>s.delete(id))}catch(e){}}}
+
+/* state */
+let filter="all",current=null,urls={},unlocked=false;
+try{filter=localStorage.getItem("wish-filter")||"all"}catch(e){}
+const app=document.getElementById("app");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const photosOf=id=>mem.photos.filter(p=>p.song===id).sort((a,b)=>a.order-b.order);
+function url(p){if(!urls[p.id])urls[p.id]=URL.createObjectURL(p.blob);return urls[p.id]}
+
+function renderList(){
+ const doneN=SONGS.filter(s=>mem.done[s.id]).length;
+ let h=`<header class="top"><span class="eyebrow">Cheering Guide</span><h1>NCT WISH 응원법 모음</h1>
+ <p class="sub">곡마다 응원법 사진 한 장을 넣고, 영상과 함께 연습해요. 외운 곡은 체크해 두세요.</p>
+ <div class="progress"><div class="bar"><i style="width:${doneN/SONGS.length*100}%"></i></div><span>${doneN} / ${SONGS.length}곡 외움</span></div></header>`;
+ if(!storageOk)h+=`<div class="notice">이 브라우저에서는 저장이 막혀 있어서, 사진과 체크가 페이지를 닫으면 사라져요.</div>`;
+ h+=`<nav class="filters" aria-label="필터">${FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join("")}</nav>`;
+ let any=false;
+ RELEASES.forEach(r=>{
+  const songs=SONGS.filter(s=>s.rel===r).filter(s=>filter==="all"||(filter==="done"?mem.done[s.id]:filter==="todo"?!mem.done[s.id]:r.tag===filter));
+  if(!songs.length)return;any=true;
+  h+=`<section class="group"><h2><b>${esc(r.title)}</b>${esc(r.kind)}</h2><div class="list">`+songs.map(s=>{
+   const n=photosOf(s.id).length;
+   return `<button class="row" data-song="${s.id}"><span class="dot">${esc(s.name.replace(/[^A-Za-z]/g,"").slice(0,2).toUpperCase())}</span>
+   <span class="meta"><div class="name">${esc(s.name)}</div><div class="info">${[n?"":"사진 없음 · 눌러서 추가",s.video?"영상 링크":""].filter(Boolean).join(" · ")}</div></span>
+   ${mem.done[s.id]?`<span class="badge">외움</span>`:""}<span class="chev" aria-hidden="true">›</span></button>`}).join("")+`</div></section>`;
+ });
+ if(!any)h+=`<p class="sub" style="margin-top:24px">이 조건에 맞는 곡이 없어요.</p>`;
+ h+=`<p class="note">사진은 이 기기의 브라우저에만 저장돼요. 다른 기기에서는 따로 추가해야 해요.</p>`;
+ app.innerHTML=h;
+ app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;try{localStorage.setItem("wish-filter",filter)}catch(e){}renderList()});
+ app.querySelectorAll(".row").forEach(b=>b.onclick=()=>{location.hash=b.dataset.song});
+}
+
+function renderSong(s){
+ const ps=photosOf(s.id),done=!!mem.done[s.id];
+ let h=`<div class="detail-head"><button class="back" id="back">‹ 목록</button></div>
+ <span class="eyebrow">${esc(s.rel.kind)} · ${esc(s.rel.title)}</span>
+ <h1 class="detail-title">${esc(s.name)}</h1>
+ <div class="actions">
+  ${!ps.length?`<label class="btn primary" for="file">＋ 사진 추가</label>`:unlocked?`<label class="btn primary" for="file">사진 바꾸기</label>`:""}<input type="file" id="file" accept="image/*">
+  ${s.video?`<a class="btn yt" href="${s.video}" target="_blank" rel="noopener">▶ 유튜브에서 보기</a>`:""}
+  <button class="btn done" id="done" aria-pressed="${done}">${done?"✓ 외웠어요":"외웠어요 체크"}</button>
+  ${ps.length?`<button class="btn" id="full">크게 보기</button>`:""}
+ </div>`;
+ if(!ps.length)h+=`<div class="empty"><strong>아직 응원법 사진이 없어요</strong><span>갖고 있는 ${esc(s.name)} 응원법 이미지 한 장을 추가하면 여기에 보여요.</span><label class="btn primary" for="file">사진 고르기</label></div>`;
+ else h+=`<div class="photos">${ps.map(p=>`<div class="photo" data-id="${p.id}"><img src="${url(p)}" alt="${esc(s.name)} 응원법"></div>`).join("")}</div>`;
+ app.innerHTML=h;window.scrollTo(0,0);
+ document.getElementById("back").onclick=()=>{history.length>1?history.back():(location.hash="")};
+ document.getElementById("file").onchange=async e=>{if(photosOf(s.id).length&&!unlocked)return;await setPhoto(s.id,e.target.files[0]);renderSong(s)};
+ document.getElementById("done").onclick=async()=>{mem.done[s.id]=!mem.done[s.id];if(!mem.done[s.id])delete mem.done[s.id];await saveDone();renderSong(s)};
+ const full=document.getElementById("full");if(full)full.onclick=()=>openViewer(s);
+ app.querySelectorAll(".photo").forEach(el=>{
+  el.querySelector("img").onclick=()=>openViewer(s,el.dataset.id);
+ });
+}
+
+function openViewer(s,startId){
+ let zoom=100;const ps=photosOf(s.id);
+ const v=document.createElement("div");v.className="viewer";v.setAttribute("role","dialog");v.setAttribute("aria-label",s.name+" 응원법 크게 보기");
+ v.innerHTML=`<div class="vbar"><span class="t">${esc(s.name)}</span><div class="ctl"><button data-z="-">－</button><button data-z="+">＋</button><button data-x>닫기</button></div></div>
+ <div class="vscroll">${ps.map(p=>`<img id="v-${p.id}" src="${url(p)}" alt="${esc(s.name)} 응원법">`).join("")}</div>`;
+ document.body.appendChild(v);document.body.style.overflow="hidden";
+ const sc=v.querySelector(".vscroll");const setZ=()=>sc.style.setProperty("--zw",`min(${zoom}%, ${zoom*8}px)`);
+ setZ();
+ v.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zoom=Math.min(250,Math.max(60,zoom+(b.dataset.z==="+"?25:-25)));setZ()});
+ const close=()=>{v.remove();document.body.style.overflow="";document.removeEventListener("keydown",key)};
+ const key=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",key);
+ v.querySelector("[data-x]").onclick=close;v.querySelector("[data-x]").focus();
+ if(startId){const t=v.querySelector("#v-"+CSS.escape(startId));if(t)requestAnimationFrame(()=>t.scrollIntoView())}
+}
+
+function route(){const id=location.hash.slice(1);const s=SONGS.find(x=>x.id===id);document.querySelector(".viewer")?.remove();document.body.style.overflow="";s?renderSong(s):renderList()}
+window.addEventListener("hashchange",route);
+renderList();
+openDB().then(loadAll).then(route);
+</script>
+
+</html>
